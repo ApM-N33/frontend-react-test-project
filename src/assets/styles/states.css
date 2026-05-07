@@ -1,0 +1,92 @@
+@layer base {
+  /* html,body states */
+  html.is-overflowed {
+    overflow: hidden;
+  }
+
+  html.is-overflowed body {
+    /* position: fixed;
+    inset: 0; */
+    overflow: hidden;
+  }
+}
+
+@layer utilities {
+  /* sticky navbar state */
+  .header-nav.is-idle {
+    transform: translateY(0);
+    transition: none;
+  }
+
+  .header-nav.is-hidden {
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .header-nav.is-show {
+    transform: translateY(0);
+    transition: transform 0.3s ease;
+  }
+
+  /* desktop search--input state */
+  .input--search-desktop {
+    width: 0;
+    transition:
+      width 0.2s ease,
+      padding 0.2s ease;
+  }
+
+  .input--search-desktop.is-active {
+    width: 200px;
+    padding-inline: 0.25rem;
+  }
+
+  /* mobile search--input state */
+  .input--search-mobile {
+    height: 0;
+    margin-top: 0;
+    transform: translate(-200%);
+    transition:
+      transform 0.3s ease,
+      margin 0.3s ease,
+      height 0.3s ease,
+      padding 0.3s ease;
+  }
+
+  .input--search-mobile.is-active {
+    height: auto;
+    margin-top: 15px;
+    transform: translateX(0);
+  }
+
+  /* modal state */
+  .modal--post-details {
+    transition:
+      transform 0.3s ease,
+      opacity 0.6s ease-in;
+  }
+
+  .modal--post-details.is-opened {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .modal--post-details.is-closed {
+    opacity: 0;
+    transform: translateY(200%);
+  }
+
+  /* mobile menu */
+  .mobile-menu {
+    opacity: 0;
+    transform: translateX(-200%);
+    transition:
+      transform 0.4s ease,
+      opacity 0.3s ease;
+  }
+
+  .mobile-menu.is-active {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
