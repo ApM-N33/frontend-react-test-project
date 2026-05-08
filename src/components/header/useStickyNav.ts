@@ -1,59 +1,50 @@
 import { useEffect, useRef, useState } from "react"
 
 export function useStickyNav() {
-  const nav = useRef<HTMLElement | null>(null)
-  const lastScrollY = useRef(0)
-  const scrollYAfterSticky = useRef(0)
+  const nav = useRef<HTMLElement>(null)
   const navTop = useRef(0)
   const [navClassNameState, setNavClassNameState] = useState<
-    "is-idle" | "is-hidden" | "is-show"
+    "is-hidden" | "is-sticky" | "is-idle"
   >("is-idle")
 
   useEffect(() => {
     if (!nav.current) return
 
     const updateNavTop = () => {
-      navTop.current = nav.current!.getBoundingClientRect().top + window.scrollY
+      if (!nav.current) return
+      navTop.current = nav.current.getBoundingClientRect().top
     }
-    updateNavTop()
 
+    const observer = new ResizeObserver(updateNavTop)
     const header = nav.current.previousElementSibling
-    const resizeObserver = new ResizeObserver(updateNavTop)
-    if (header) resizeObserver.observe(header)
 
-    return () => resizeObserver.disconnect()
+    if (header) observer.observe(header)
+
+    return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
-    if (!nav.current) return
-
     const handleScroll = () => {
-      const currentScrollY = window.scrollY
-      const isScrollingDown = currentScrollY > lastScrollY.current
-      const isSticky = currentScrollY >= navTop.current
+      const scrollY = window.scrollY
+      const isSticky = scrollY >= navTop.current
 
-      if (!isSticky) {
-        setNavClassNameState("is-idle")
-        scrollYAfterSticky.current = 0
-      } else if (isScrollingDown) {
-        scrollYAfterSticky.current += currentScrollY - lastScrollY.current
-        if (scrollYAfterSticky.current > 200) {
+      if (isSticky) {
+        if (scrollY >= 200 + navTop.current) {
           setNavClassNameState("is-hidden")
+        } else {
+          setNavClassNameState("is-sticky")
         }
       } else {
-        setNavClassNameState("is-show")
-        scrollYAfterSticky.current = 0
+        setNavClassNameState("is-idle")
       }
-
-      lastScrollY.current = currentScrollY
     }
 
-    window.addEventListener("scroll", handleScroll, { passive: true })
+    window.addEventListener("scroll", handleScroll)
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
   return {
-    navClassNameState,
     nav,
+    navClassNameState,
   }
 }
